@@ -64,11 +64,19 @@ def _gram(features):
     return 0.5 * (gram + gram.transpose(-2, -1))
 
 
-def _features_and_gram(keys, values, metric_root, key_basis, phase, value_basis, scale, ridge):
+def _features(keys, values, metric_root, key_basis, phase, value_basis, scale):
     key_projection, value_projection = _project(keys, values, metric_root, key_basis, phase, value_basis)
-    features = scale * torch.cos(key_projection) * value_projection
-    gram = _gram(features)
-    return features, gram, ridge * torch.diagonal(gram, dim1=-2, dim2=-1).sum(-1) / keys.shape[2]
+    return scale * torch.cos(key_projection) * value_projection
+
+
+def _gram_fp32(features):
+    """Gram matrix in fp32 with TF32 off: the ridge is small next to its entries."""
+    previous = torch.backends.cuda.matmul.allow_tf32
+    torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        return _gram(features.float())
+    finally:
+        torch.backends.cuda.matmul.allow_tf32 = previous
 
 
 def _leverage(features, inverse):
@@ -76,7 +84,7 @@ def _leverage(features, inverse):
     return (features * projected).sum(-1)
 
 
-_compiled_features_and_gram = torch.compile(_features_and_gram, dynamic=True)
+_compiled_features = torch.compile(_features, dynamic=True)
 _compiled_leverage = torch.compile(_leverage, dynamic=True)
 
 
@@ -167,7 +175,7 @@ class QuillScorer:
         with _tf32():
             metric_root = self.metric_root(query_covariance, spread)
             if self.compile:
-                features, gram, ridge = _compiled_features_and_gram(
+                features = _compiled_features(
                     active_keys.to(torch.bfloat16),
                     active_values.to(torch.bfloat16),
                     metric_root.to(torch.bfloat16),
@@ -175,10 +183,10 @@ class QuillScorer:
                     phase.to(torch.bfloat16),
                     value_basis.to(torch.bfloat16),
                     scale,
-                    self.ridge,
                 )
-                system = gram.float() + ridge.float()[..., None, None] * identity
-                inverse = torch.cholesky_inverse(torch.linalg.cholesky_ex(system).L)
+                gram = _gram_fp32(features)
+                ridge = self.ridge * torch.diagonal(gram, dim1=-2, dim2=-1).sum(-1) / max(active_keys.shape[2], 1)
+                inverse = torch.cholesky_inverse(_cholesky(gram + ridge[..., None, None] * identity))
                 scores = _compiled_leverage(features, inverse.to(torch.bfloat16)).float()
             else:
                 key_projection, value_projection = _project(

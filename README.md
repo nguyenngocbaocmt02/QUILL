@@ -55,7 +55,7 @@ the random features of each head from its own seed, as in the paper, while
 |---|---|---|
 | `compression_ratio` | `0.0` | Fraction of the prompt removed; `0.75` keeps 25%. |
 | `allocation` | `"adaptive"` | `"adaptive"`: heads of a layer share the budget, with at least `alpha_safeguard` of a uniform share per head, and evicted tokens are released from a paged cache. `"uniform"`: every head keeps the same number of tokens. |
-| `compile` | `False` | Features and leverage in bf16 with `torch.compile`; the linear system stays in fp32. |
+| `compile` | `False` | Features and leverage in bf16 with `torch.compile`; the Gram matrix and the linear system stay in fp32. |
 | `compress_every` | `2048` | New tokens between two evictions. `None` compresses once, after the prompt. |
 | `alpha_safeguard` | `0.2` | Minimum share kept by each head (adaptive). |
 | `scorer` | `QuillScorer()` | Feature dimension (256), ridge (0.05), sink tokens (32), future positions (512). |

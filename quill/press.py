@@ -32,7 +32,8 @@ class QuillPress(BasePress):
         the rest goes to the highest scores of the layer. Evicted tokens are released from a
         paged cache (requires flash-attn). "uniform": every head keeps the same number of tokens.
     compile : bool, default=False
-        Compute features and leverage in bf16 with torch.compile. The linear system stays fp32.
+        Compute features and leverage in bf16 with torch.compile. The Gram matrix and the
+        linear system stay in fp32.
     compress_every : int or None, default=2048
         Number of new tokens between two evictions. None compresses once, after the prompt.
     alpha_safeguard : float, default=0.2
