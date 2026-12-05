@@ -1,0 +1,7 @@
+QUILL
+Copyright 2026 The QUILL authors.
+
+This product builds on NVIDIA KVPress (https://github.com/NVIDIA/kvpress),
+Copyright (c) 1993-2025 NVIDIA CORPORATION & AFFILIATES, licensed under the
+Apache License 2.0. The files evaluation/ruler_metrics.py and
+evaluation/longbench_metrics.py are copied from KVPress without modification.
