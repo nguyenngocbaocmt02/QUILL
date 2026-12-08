@@ -6,15 +6,6 @@ QUILL is a KV cache eviction method for long-context inference. It keeps the key
 pairs with the highest ridge leverage under a kernel induced by the upcoming queries, and
 evicts while the prompt is read, so memory stays bounded during both prefill and decoding.
 
-For every head, each pair (k, v) is mapped to random features
-
-    phi(k, v) = sqrt(2 / F) cos(W L^T k + b) * (R v)
-
-where L L^T = gamma Sigma_q / d is the covariance of the queries rotated to the next 512
-positions, W is Gaussian, b is uniform on [0, 2 pi) and R is Rademacher. The score of a
-pair is phi^T (Phi^T Phi + lambda I)^{-1} phi. The bandwidth gamma of each head follows
-its spread S_h = tr(Sigma_q Sigma_k) / d, measured at the first eviction of the prompt.
-
 QUILL is implemented on top of [KVPress](https://github.com/NVIDIA/kvpress).
 
 ## Installation
@@ -79,20 +70,3 @@ python scripts/evaluate.py --model meta-llama/Llama-3.1-8B-Instruct \
 The script follows the KVPress evaluation protocol and writes `predictions.csv` and
 `metrics.json` to `--output_dir`. The paper runs enabled TF32 matmuls globally, which also
 affects the RoPE angles computed by the model; pass `--tf32` to reproduce them exactly.
-
-## Citation
-
-```bibtex
-@inproceedings{nguyen2027quill,
-  title         = {{QUILL}: Query-Induced Readout Leverage for Long-Context Cache Eviction},
-  author        = {Nguyen, Bao and Nguyen, Hieu Trung and Tsaras, Dimitris and She, Ruifeng and Ma, Wenao and Fu, Xiaojin},
-  booktitle     = {Proceedings of the AAAI Conference on Artificial Intelligence},
-  year          = {2027},
-  eprint        = {2612.08713},
-  archivePrefix = {arXiv},
-}
-```
-
-## License
-
-Apache 2.0. See `NOTICE` for the code adapted from KVPress.
