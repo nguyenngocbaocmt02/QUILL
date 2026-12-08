@@ -1,5 +1,7 @@
 # QUILL
 
+Code for [QUILL: Query-Induced Readout Leverage for Long-Context Cache Eviction](https://arxiv.org/abs/2612.08713) (AAAI 2027).
+
 QUILL is a KV cache eviction method for long-context inference. It keeps the key-value
 pairs with the highest ridge leverage under a kernel induced by the upcoming queries, and
 evicts while the prompt is read, so memory stays bounded during both prefill and decoding.
@@ -77,6 +79,19 @@ python scripts/evaluate.py --model meta-llama/Llama-3.1-8B-Instruct \
 The script follows the KVPress evaluation protocol and writes `predictions.csv` and
 `metrics.json` to `--output_dir`. The paper runs enabled TF32 matmuls globally, which also
 affects the RoPE angles computed by the model; pass `--tf32` to reproduce them exactly.
+
+## Citation
+
+```bibtex
+@inproceedings{nguyen2027quill,
+  title         = {{QUILL}: Query-Induced Readout Leverage for Long-Context Cache Eviction},
+  author        = {Nguyen, Bao and Nguyen, Hieu Trung and Tsaras, Dimitris and She, Ruifeng and Ma, Wenao and Fu, Xiaojin},
+  booktitle     = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year          = {2027},
+  eprint        = {2612.08713},
+  archivePrefix = {arXiv},
+}
+```
 
 ## License
 

@@ -12,6 +12,10 @@ dependencies = [
     "einops",
 ]
 
+[project.urls]
+Paper = "https://arxiv.org/abs/2612.08713"
+Repository = "https://github.com/nguyenngocbaocmt02/QUILL"
+
 [project.optional-dependencies]
 paged = ["flash-attn>=2.6"]
 eval = ["datasets", "pandas", "tqdm", "jieba", "fuzzywuzzy", "rouge"]
